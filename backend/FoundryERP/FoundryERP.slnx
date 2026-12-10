@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/Services/" />
+  <Folder Name="/Services/BusinessService/">
+    <Project Path="BusinessService.API/BusinessService.API.csproj" />
+    <Project Path="BusinessService.Application/BusinessService.Application.csproj" />
+    <Project Path="BusinessService.Domain/BusinessService.Domain.csproj" />
+    <Project Path="BusinessService.Infrastructure/BusinessService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Services/IdentityService/">
+    <Project Path="IdentityService.API/IdentityService.API.csproj" />
+    <Project Path="IdentityService.Application/IdentityService.Application.csproj" />
+    <Project Path="IdentityService.Domain/IdentityService.Domain.csproj" />
+    <Project Path="IdentityService.Infrastructure/IdentityService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Services/ManufacturingService/">
+    <Project Path="ManufacturingService.API/ManufacturingService.API.csproj" />
+    <Project Path="ManufacturingService.Application/ManufacturingService.Application.csproj" />
+    <Project Path="ManufacturingService.Domain/ManufacturingService.Domain.csproj" />
+    <Project Path="ManufacturingService.Infrastructure/ManufacturingService.Infrastructure.csproj" />
+  </Folder>
+</Solution>

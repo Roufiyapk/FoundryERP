@@ -1,0 +1,24 @@
+
+# .NET build files
+**/bin/
+**/obj/
+**/publish/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# React
+node_modules/
+dist/
+
+# Environment files
+.env
+.env.*
+
+# Development settings
+**/appsettings.Development.json
+
+# Logs
+*.log
