@@ -16,7 +16,12 @@ public class IdentityDbContext
     {
     }
 
-    public DbSet<Tenant> Tenants { get; set; }
+    public DbSet<Tenant> Tenants { get; set; } = null!;
+
+    public DbSet<PendingTenantRegistration>
+        PendingTenantRegistrations
+    { get; set; } = null!;
+
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

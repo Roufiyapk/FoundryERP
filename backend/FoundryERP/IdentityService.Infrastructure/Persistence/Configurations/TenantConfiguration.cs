@@ -23,7 +23,7 @@ public class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.HasIndex(t => t.TenantCode)
             .IsUnique();
 
-        builder.Property(t => t.Email)
+        builder.Property(t => t.CompanyEmail)
             .IsRequired()
             .HasMaxLength(200);
 

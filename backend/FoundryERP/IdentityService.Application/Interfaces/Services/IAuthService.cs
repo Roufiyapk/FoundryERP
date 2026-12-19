@@ -1,10 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using IdentityService.Application.DTOs.Auth;
 
-namespace IdentityService.Application.Interfaces.Services
+namespace IdentityService.Application.Interfaces.Services;
+
+public interface IAuthService
 {
-    internal class IAuthService
-    {
-    }
+    Task<LoginResponse> LoginAsync(LoginRequest request);
 }
