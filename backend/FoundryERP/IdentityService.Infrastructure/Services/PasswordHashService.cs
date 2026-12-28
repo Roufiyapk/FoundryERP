@@ -1,4 +1,5 @@
-﻿using IdentityService.Application.Interfaces.Services;
+﻿
+using IdentityService.Application.Interfaces.Services;
 using IdentityService.Infrastructure.Identity.Entities;
 using Microsoft.AspNetCore.Identity;
 
@@ -14,7 +15,6 @@ public class PasswordHashService : IPasswordHashService
         _userManager = userManager;
     }
 
-    // Hash Password
     public string HashPassword(string password)
     {
         var user = new ApplicationUser();
@@ -24,7 +24,6 @@ public class PasswordHashService : IPasswordHashService
             password);
     }
 
-    // Validate Password
     public async Task<bool> ValidatePasswordAsync(
         string password,
         string email)
@@ -43,9 +42,7 @@ public class PasswordHashService : IPasswordHashService
                 password);
 
             if (!result.Succeeded)
-            {
                 return false;
-            }
         }
 
         return true;

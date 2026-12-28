@@ -15,6 +15,7 @@ public class JwtService : IJwtService
     public JwtService(IOptions<JwtSettings> jwtSettings)
     {
         _jwtSettings = jwtSettings.Value;
+
     }
 
     public string GenerateToken(

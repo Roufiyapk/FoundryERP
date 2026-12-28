@@ -1,10 +1,9 @@
-﻿namespace IdentityService.Application.Interfaces.Services;
+﻿
+namespace IdentityService.Application.Interfaces.Services;
 
 public interface IPasswordHashService
 {
     string HashPassword(string password);
 
-    Task<bool> ValidatePasswordAsync(
-        string password,
-        string email);
+    Task<bool> ValidatePasswordAsync(string password, string email);
 }

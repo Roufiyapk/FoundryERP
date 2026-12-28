@@ -49,6 +49,7 @@ public static class DependencyInjection
             PendingTenantRegistrationRepository>();
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IPasswordHashService, PasswordHashService>();
 
         services.AddScoped<IOtpService, OtpService>();
 
@@ -58,9 +59,7 @@ public static class DependencyInjection
             IIdentityUserService,
             IdentityUserService>();
 
-        services.AddScoped<
-            IPasswordHashService,
-            PasswordHashService>();
+       
 
         services.AddScoped<IJwtService, JwtService>();
 

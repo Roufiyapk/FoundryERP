@@ -1,4 +1,5 @@
-﻿using IdentityService.Application.DTOs.Users;
+﻿
+using IdentityService.Application.DTOs.Users;
 using IdentityService.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -96,13 +97,54 @@ public class UserController : ControllerBase
     [Authorize(Roles = "CompanyAdmin")]
     public async Task<IActionResult> DeactivateUser(Guid id)
     {
-        var result = await _userService.DeactivateUserAsync(
-            id,
-            GetTenantId());
+        try
+        {
+            var result = await _userService.DeactivateUserAsync(
+                id,
+                GetTenantId());
 
-        if (!result)
-            return NotFound(new { message = "User not found." });
+            if (!result)
+                return NotFound(new { message = "User not found." });
 
-        return Ok(new { message = "User deactivated successfully." });
+            return Ok(new
+            {
+                message = "User deactivated successfully."
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
+    }
+
+    // PATCH: api/User/{id}/activate
+    [HttpPatch("{id:guid}/activate")]
+    [Authorize(Roles = "CompanyAdmin")]
+    public async Task<IActionResult> ActivateUser(Guid id)
+    {
+        try
+        {
+            var result = await _userService.ActivateUserAsync(
+                id,
+                GetTenantId());
+
+            if (!result)
+                return NotFound(new { message = "User not found." });
+
+            return Ok(new
+            {
+                message = "User activated successfully."
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
     }
 }

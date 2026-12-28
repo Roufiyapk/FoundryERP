@@ -28,4 +28,8 @@ public interface IIdentityUserService
     Task<bool> DeactivateUserAsync(
         Guid userId,
         Guid tenantId);
+
+    Task<bool> ActivateUserAsync(
+        Guid userId,
+        Guid tenantId);
 }

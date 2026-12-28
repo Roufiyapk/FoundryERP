@@ -41,7 +41,6 @@ public class IdentityUserService : IIdentityUserService
             "Company admin creation started. TenantId: {TenantId}",
             request.TenantId);
 
-        // Manual mapping: CreateAdminUserRequest -> ApplicationUser
         var email = request.Email.Trim();
 
         var user = new ApplicationUser
@@ -360,6 +359,23 @@ public class IdentityUserService : IIdentityUserService
             return false;
         }
 
+        // Prevent CompanyAdmin deactivation
+        var roles = await _userManager.GetRolesAsync(user);
+
+        if (roles.Contains("CompanyAdmin"))
+        {
+            _logger.LogWarning(
+                "CompanyAdmin deactivation rejected. UserId: {UserId}, TenantId: {TenantId}",
+                userId,
+                tenantId);
+
+            throw new InvalidOperationException(
+                "CompanyAdmin account cannot be deactivated.");
+        }
+
+        if (!user.IsActive)
+            return true;
+
         user.IsActive = false;
 
         var result = await _userManager.UpdateAsync(user);
@@ -381,6 +397,69 @@ public class IdentityUserService : IIdentityUserService
 
         _logger.LogInformation(
             "User deactivated successfully. UserId: {UserId}, TenantId: {TenantId}",
+            userId,
+            tenantId);
+
+        return true;
+    }
+
+    public async Task<bool> ActivateUserAsync(
+        Guid userId,
+        Guid tenantId)
+    {
+        var user = await _userManager.Users
+            .FirstOrDefaultAsync(u =>
+                u.Id == userId &&
+                u.TenantId == tenantId);
+
+        if (user == null)
+        {
+            _logger.LogWarning(
+                "User activation failed because user was not found. UserId: {UserId}, TenantId: {TenantId}",
+                userId,
+                tenantId);
+
+            return false;
+        }
+
+        // Prevent CompanyAdmin activation through employee management
+        var roles = await _userManager.GetRolesAsync(user);
+
+        if (roles.Contains("CompanyAdmin"))
+        {
+            _logger.LogWarning(
+                "CompanyAdmin activation rejected. UserId: {UserId}, TenantId: {TenantId}",
+                userId,
+                tenantId);
+
+            throw new InvalidOperationException(
+                "CompanyAdmin account cannot be activated through employee management.");
+        }
+
+        if (user.IsActive)
+            return true;
+
+        user.IsActive = true;
+
+        var result = await _userManager.UpdateAsync(user);
+
+        if (!result.Succeeded)
+        {
+            _logger.LogError(
+                "User activation failed. UserId: {UserId}, TenantId: {TenantId}",
+                userId,
+                tenantId);
+
+            var errors = string.Join(
+                ", ",
+                result.Errors.Select(x => x.Description));
+
+            throw new InvalidOperationException(
+                $"User activation failed: {errors}");
+        }
+
+        _logger.LogInformation(
+            "User activated successfully. UserId: {UserId}, TenantId: {TenantId}",
             userId,
             tenantId);
 
