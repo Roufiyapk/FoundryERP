@@ -22,11 +22,14 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
+
+		<PackageReference Include="RabbitMQ.Client" Version="7.3.1" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\BusinessService.Application\BusinessService.Application.csproj" />
 		<ProjectReference Include="..\BusinessService.Domain\BusinessService.Domain.csproj" />
+		<ProjectReference Include="..\FoundryERP.Contracts\FoundryERP.Contracts.csproj" />
 	</ItemGroup>
 
 </Project>

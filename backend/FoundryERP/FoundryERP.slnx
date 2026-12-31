@@ -18,4 +18,5 @@
     <Project Path="ManufacturingService.Domain/ManufacturingService.Domain.csproj" />
     <Project Path="ManufacturingService.Infrastructure/ManufacturingService.Infrastructure.csproj" />
   </Folder>
+  <Project Path="FoundryERP.Contracts/FoundryERP.Contracts.csproj" Id="200c763b-a1f9-431c-b629-66a8bc7a09b5" />
 </Solution>

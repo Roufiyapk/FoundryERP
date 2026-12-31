@@ -15,24 +15,30 @@ public class ProductRepository : IProductRepository
         _context = context;
     }
 
-    // Get all products
+    // Get all 
     public async Task<List<Product>> GetAllAsync()
     {
-        return await _context.Products.ToListAsync();
+        return await _context.Products
+            .Include(p => p.Category)
+            .Where(p => !p.IsDeleted)
+            .AsNoTracking()
+            .ToListAsync();
     }
 
-    // Get product by ID
+    // Get product by ID 
     public async Task<Product?> GetByIdAsync(Guid id)
     {
         return await _context.Products
+            .Include(p => p.Category)
             .FirstOrDefaultAsync(p => p.Id == id);
     }
 
-    // Get product by SKU
+    // Get product by SKU 
     public async Task<Product?> GetBySkuAsync(string sku)
     {
         return await _context.Products
-            .FirstOrDefaultAsync(p => p.SKU == sku);
+            .FirstOrDefaultAsync(p =>
+                p.SKU == sku && !p.IsDeleted);
     }
 
     // Add product
@@ -45,13 +51,6 @@ public class ProductRepository : IProductRepository
     public Task UpdateAsync(Product product)
     {
         _context.Products.Update(product);
-        return Task.CompletedTask;
-    }
-
-    // Delete product
-    public Task DeleteAsync(Product product)
-    {
-        _context.Products.Remove(product);
         return Task.CompletedTask;
     }
 

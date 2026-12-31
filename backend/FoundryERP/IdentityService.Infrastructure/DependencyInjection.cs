@@ -1,11 +1,14 @@
 ﻿
 using IdentityService.Application.Interfaces.Repositories;
 using IdentityService.Application.Interfaces.Services;
+using IdentityService.Application.Interfaces.Messaging;
+
 using IdentityService.Infrastructure.Identity.Entities;
 using IdentityService.Infrastructure.Identity.Jwt;
 using IdentityService.Infrastructure.Persistence;
 using IdentityService.Infrastructure.Repositories;
 using IdentityService.Infrastructure.Services;
+using IdentityService.Infrastructure.Messaging;
 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -49,23 +52,21 @@ public static class DependencyInjection
             PendingTenantRegistrationRepository>();
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
         services.AddScoped<IPasswordHashService, PasswordHashService>();
-
         services.AddScoped<IOtpService, OtpService>();
-
         services.AddScoped<IEmailService, EmailService>();
 
         services.AddScoped<
             IIdentityUserService,
             IdentityUserService>();
 
-       
-
         services.AddScoped<IJwtService, JwtService>();
-
         services.AddScoped<IAuthService, AuthService>();
-
         services.AddScoped<IRoleService, RoleService>();
+
+        services.AddSingleton<RabbitMqConnection>();
+        services.AddScoped<IEventPublisher, RabbitMqEventPublisher>();
 
         return services;
     }

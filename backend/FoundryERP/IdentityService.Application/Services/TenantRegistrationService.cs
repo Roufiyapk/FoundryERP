@@ -2,7 +2,9 @@
 using IdentityService.Application.DTOs.Tenants;
 using IdentityService.Application.Interfaces.Repositories;
 using IdentityService.Application.Interfaces.Services;
+using IdentityService.Application.Interfaces.Messaging;
 using IdentityService.Domain.Entities;
+using FoundryERP.Contracts.Events;
 using Microsoft.Extensions.Logging;
 
 namespace IdentityService.Application.Services;
@@ -16,6 +18,7 @@ public class TenantRegistrationService : ITenantRegistrationService
     private readonly IIdentityUserService _identityUserService;
     private readonly IPasswordHashService _passwordHashService;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEventPublisher _eventPublisher;
     private readonly ILogger<TenantRegistrationService> _logger;
 
     public TenantRegistrationService(
@@ -26,6 +29,7 @@ public class TenantRegistrationService : ITenantRegistrationService
         IIdentityUserService identityUserService,
         IPasswordHashService passwordHashService,
         IUnitOfWork unitOfWork,
+        IEventPublisher eventPublisher,
         ILogger<TenantRegistrationService> logger)
     {
         _tenantRepository = tenantRepository;
@@ -35,6 +39,7 @@ public class TenantRegistrationService : ITenantRegistrationService
         _identityUserService = identityUserService;
         _passwordHashService = passwordHashService;
         _unitOfWork = unitOfWork;
+        _eventPublisher = eventPublisher;
         _logger = logger;
     }
 
@@ -67,9 +72,6 @@ public class TenantRegistrationService : ITenantRegistrationService
                 existingPending.LastOtpSentAt.Value.AddSeconds(60) >
                 DateTime.UtcNow)
             {
-                _logger.LogWarning(
-                    "OTP resend request rejected due to cooldown.");
-
                 throw new InvalidOperationException(
                     "Please wait before requesting another OTP.");
             }
@@ -114,7 +116,7 @@ public class TenantRegistrationService : ITenantRegistrationService
         await _unitOfWork.SaveChangesAsync();
 
         _logger.LogInformation(
-            "Pending tenant registration saved successfully. RegistrationId: {RegistrationId}",
+            "Pending tenant registration saved. RegistrationId: {RegistrationId}",
             pendingRegistration.Id);
 
         try
@@ -126,8 +128,7 @@ public class TenantRegistrationService : ITenantRegistrationService
                 "This OTP is valid for 5 minutes.");
 
             _logger.LogInformation(
-                "Tenant registration OTP email sent successfully. RegistrationId: {RegistrationId}",
-                pendingRegistration.Id);
+                "Tenant registration OTP email sent successfully.");
         }
         catch
         {
@@ -138,10 +139,6 @@ public class TenantRegistrationService : ITenantRegistrationService
 
             throw;
         }
-
-        _logger.LogInformation(
-            "Tenant registration request completed. Awaiting OTP verification. RegistrationId: {RegistrationId}",
-            pendingRegistration.Id);
 
         return pendingRegistration.Id;
     }
@@ -158,45 +155,23 @@ public class TenantRegistrationService : ITenantRegistrationService
             await _pendingRepository.GetByAdminEmailAsync(email);
 
         if (pending == null)
-        {
-            _logger.LogWarning(
-                "OTP verification failed because pending registration was not found.");
-
             return false;
-        }
 
         var now = DateTime.UtcNow;
 
         if (pending.ExpiresAt <= now)
         {
-            _logger.LogWarning(
-                "Tenant registration expired. RegistrationId: {RegistrationId}",
-                pending.Id);
-
             await _pendingRepository.DeleteAsync(pending.Id);
-
             await _unitOfWork.SaveChangesAsync();
 
             return false;
         }
 
         if (pending.OtpExpiresAt <= now)
-        {
-            _logger.LogWarning(
-                "OTP verification failed because OTP expired. RegistrationId: {RegistrationId}",
-                pending.Id);
-
             return false;
-        }
 
         if (pending.FailedAttempts >= 5)
-        {
-            _logger.LogWarning(
-                "OTP verification blocked because maximum failed attempts reached. RegistrationId: {RegistrationId}",
-                pending.Id);
-
             return false;
-        }
 
         var isValidOtp = _otpService.VerifyOtp(
             request.Otp,
@@ -207,20 +182,10 @@ public class TenantRegistrationService : ITenantRegistrationService
             pending.FailedAttempts++;
 
             await _pendingRepository.UpdateAsync(pending);
-
             await _unitOfWork.SaveChangesAsync();
-
-            _logger.LogWarning(
-                "Invalid OTP submitted. RegistrationId: {RegistrationId}, FailedAttempts: {FailedAttempts}",
-                pending.Id,
-                pending.FailedAttempts);
 
             return false;
         }
-
-        _logger.LogInformation(
-            "Email OTP verified successfully. RegistrationId: {RegistrationId}",
-            pending.Id);
 
         string tenantCode;
 
@@ -231,7 +196,6 @@ public class TenantRegistrationService : ITenantRegistrationService
         }
         while (await _tenantRepository.TenantCodeExistsAsync(tenantCode));
 
-        // Manual mapping: PendingTenantRegistration -> Tenant
         var tenant = new Tenant
         {
             Id = Guid.NewGuid(),
@@ -275,6 +239,22 @@ public class TenantRegistrationService : ITenantRegistrationService
 
         _logger.LogInformation(
             "Tenant and company admin created successfully. TenantId: {TenantId}",
+            tenant.Id);
+
+        var tenantRegisteredEvent = new TenantRegisteredEvent(
+            tenant.Id,
+            tenant.CompanyName,
+            tenant.CompanyEmail,
+            now
+        );
+
+        await _eventPublisher.PublishAsync(
+            tenantRegisteredEvent,
+            "tenant.registered"
+        );
+
+        _logger.LogInformation(
+            "TenantRegistered event published. TenantId: {TenantId}",
             tenant.Id);
 
         return true;

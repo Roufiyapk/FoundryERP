@@ -13,5 +13,11 @@ public interface IProductService
 
     Task<bool> UpdateAsync(Guid id, UpdateProductRequest request);
 
+    Task<bool> ActivateAsync(Guid id);
+
+    Task<bool> DeactivateAsync(Guid id);
+
     Task<bool> DeleteAsync(Guid id);
+
+    Task<bool> RestoreAsync(Guid id);
 }

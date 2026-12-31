@@ -8,9 +8,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\BusinessService.Domain\BusinessService.Domain.csproj" />
+    <ProjectReference Include="..\FoundryERP.Contracts\FoundryERP.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
   </ItemGroup>
 

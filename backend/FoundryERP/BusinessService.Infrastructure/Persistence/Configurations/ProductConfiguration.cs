@@ -1,5 +1,4 @@
-﻿
-using BusinessService.Domain.Entities;
+﻿using BusinessService.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -22,7 +21,21 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(p => p.Description)
             .HasMaxLength(500);
 
+        builder.Property(p => p.IsActive)
+            .HasDefaultValue(true);
+
+        builder.Property(p => p.IsDeleted)
+            .HasDefaultValue(false);
+
+        builder.Property(p => p.DeletedAt)
+            .IsRequired(false);
+
         builder.HasIndex(p => new { p.TenantId, p.SKU })
             .IsUnique();
+
+        builder.HasOne(p => p.Category)
+            .WithMany(c => c.Products)
+            .HasForeignKey(p => p.CategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

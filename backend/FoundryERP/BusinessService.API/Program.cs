@@ -1,4 +1,3 @@
-
 using BusinessService.API.Extensions;
 using BusinessService.Application;
 using BusinessService.Infrastructure;
@@ -42,6 +41,7 @@ builder.Services.AddDbContext<BusinessDbContext>(options =>
         builder.Configuration.GetConnectionString("BusinessConnection")));
 
 builder.Services.AddApplication();
+
 builder.Services.AddInfrastructure();
 
 builder.Services.AddJwtAuthentication(builder.Configuration);
@@ -57,6 +57,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
+
 app.UseAuthorization();
 
 app.MapControllers();

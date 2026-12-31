@@ -22,8 +22,11 @@ public class BusinessDbContext : DbContext
     }
 
     // DbSets
-    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Product> Products { get; set; }
 
+    public DbSet<ProductCategory> ProductCategories { get; set; }
+
+    public DbSet<Supplier> Suppliers { get; set; }
     // Model configuration
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
